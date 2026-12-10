@@ -46,6 +46,7 @@ Can be toggled on/off from **Settings → Keyboard Add-ons**.
 | Alt+O    | Open the "More actions" menu                                                                     |
 | ↑        | Move keyboard focus to the previous sub-task                                                     |
 | ↓        | Move keyboard focus to the next sub-task                                                         |
+| Esc      | Return keyboard focus from a sub-task back to the parent task                                    |
 | PageUp   | Move keyboard focus up by one page of subtasks                                                   |
 | PageDown | Move keyboard focus down by one page of subtasks                                                 |
 | Home     | Move keyboard focus to the first subtask                                                         |

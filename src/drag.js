@@ -144,6 +144,25 @@ export function getFocusedSubtask(modal) {
   return null;
 }
 
+export function getActiveFocusedSubtask(modal) {
+  if (!modal) return null;
+  const active = document.activeElement;
+  if (!active || !modal.contains(active)) return null;
+  const subtask = active.closest?.("li.task_list_item");
+  return subtask && modal.contains(subtask) ? subtask : null;
+}
+
+export function focusModalParentTask(modal) {
+  if (!modal) return;
+  if (!modal.hasAttribute("tabindex")) {
+    modal.setAttribute("tabindex", "-1");
+  }
+  if (!modal.style.outline) {
+    modal.style.outline = "none";
+  }
+  modal.focus({ preventScroll: true });
+}
+
 export function focusModalSubtask(subtasks, targetIdx) {
   const target = subtasks[targetIdx];
   if (!target) return;

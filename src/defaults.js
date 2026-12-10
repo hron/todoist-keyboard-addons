@@ -183,6 +183,22 @@ export const SHORTCUT_DEFAULTS = [
     },
   },
   {
+    id: "focusParentTask",
+    name: "Focus parent task",
+    description:
+      "Move keyboard focus from a sub-task back to the parent task in the task detail modal",
+    section: "taskDetail",
+    shortcut: {
+      key: "Escape",
+      code: "Escape",
+      altKey: false,
+      ctrlKey: false,
+      shiftKey: false,
+      metaKey: false,
+      label: "Esc",
+    },
+  },
+  {
     id: "scrollSubtasksUp",
     name: "Focus subtasks up",
     description:

@@ -3,8 +3,10 @@
 // ---------------------------------------------------------------------------
 
 import {
+  focusModalParentTask,
   focusModalSubtask,
   focusTaskListItem,
+  getActiveFocusedSubtask,
   getFirstVisibleTask,
   getFocusedSubtask,
   getFocusedTask,
@@ -46,8 +48,38 @@ function isEditing() {
   const active = document.activeElement;
   if (!active) return false;
   const tag = active.tagName;
-  if (tag === "INPUT" || tag === "TEXTAREA") return true;
+  if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
   if (active.isContentEditable) return true;
+  if (active.getAttribute?.("role") === "textbox") return true;
+  return false;
+}
+
+function isVisibleElement(el) {
+  if (!el || el.hidden || el.getAttribute("aria-hidden") === "true") {
+    return false;
+  }
+  const style = window.getComputedStyle(el);
+  return style.display !== "none" && style.visibility !== "hidden";
+}
+
+function hasOpenModalOverlay(modal) {
+  const popupSelectors = [
+    ".scheduler",
+    '[data-popper-modal="true"]',
+    '[role="menu"]:not([hidden])',
+    '[role="listbox"]:not([hidden])',
+    '[role="alertdialog"]:not([hidden])',
+  ];
+  for (const sel of popupSelectors) {
+    for (const el of document.querySelectorAll(sel)) {
+      if (isVisibleElement(el)) return true;
+    }
+  }
+  for (const dialog of document.querySelectorAll(
+    '[role="dialog"]:not([hidden]):not([data-goalsheet="true"]):not([data-hovercard="true"])',
+  )) {
+    if (dialog !== modal && isVisibleElement(dialog)) return true;
+  }
   return false;
 }
 
@@ -178,6 +210,18 @@ export function initShortcuts() {
               ? 0
               : subtasks.length - 1;
         focusModalSubtask(subtasks, targetIdx);
+        return;
+      }
+
+      if (matchesShortcut(event, "focusParentTask")) {
+        if (isEditing()) return;
+        const modal = getTaskModal();
+        if (!modal || hasOpenModalOverlay(modal)) return;
+        if (!getActiveFocusedSubtask(modal)) return;
+        event.preventDefault();
+        event.stopPropagation();
+        event.stopImmediatePropagation();
+        focusModalParentTask(modal);
         return;
       }
 
