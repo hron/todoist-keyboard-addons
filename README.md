@@ -52,6 +52,7 @@ Can be toggled on/off from **Settings → Keyboard Add-ons**.
 | Home     | Move keyboard focus to the first subtask                                                         |
 | End      | Move keyboard focus to the last subtask                                                          |
 | Alt+H    | Toggle show/hide completed sub-tasks                                                             |
+| 1–4      | Set the parent task's priority (P1–P4) when no sub-task is focused or selected                   |
 
 ## Installation
 

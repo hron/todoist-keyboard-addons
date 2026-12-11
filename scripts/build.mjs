@@ -17,6 +17,7 @@ const MODULE_ORDER = [
   "storage.js",
   "drag.js",
   "parent-label.js",
+  "priority.js",
   "shortcuts.js",
   "settings-ui.js",
   "settings-modal.js",

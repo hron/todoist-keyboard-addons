@@ -17,7 +17,8 @@ import {
   getTaskModal,
   moveTask,
 } from "./drag.js";
-import { getShortcuts } from "./storage.js";
+import { setParentTaskPriority } from "./priority.js";
+import { getSettings, getShortcuts } from "./storage.js";
 
 let _recordingGuard = () => false;
 let dispatchingSynthetic = false;
@@ -410,6 +411,29 @@ export function initShortcuts() {
         if (toggleBtn) {
           event.preventDefault();
           toggleBtn.click();
+        }
+        return;
+      }
+
+      if (
+        getSettings().parentTaskPriorityKeys !== false &&
+        !event.altKey &&
+        !event.ctrlKey &&
+        !event.metaKey &&
+        !event.isComposing &&
+        !event.repeat &&
+        (event.key === "1" ||
+          event.key === "2" ||
+          event.key === "3" ||
+          event.key === "4")
+      ) {
+        if (isEditing()) return;
+        const modal = getTaskModal();
+        if (!modal) return;
+        if (getFocusedSubtask(modal)) return;
+        if (setParentTaskPriority(modal, Number(event.key))) {
+          event.preventDefault();
+          event.stopPropagation();
         }
         return;
       }

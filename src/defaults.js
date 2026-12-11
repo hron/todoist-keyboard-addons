@@ -290,6 +290,13 @@ export const FEATURE_DEFAULTS = [
       'Replaces the project label (e.g. "Life #") with "Life \u203a Parent Task Title" for subtasks when viewing a filter or search result. Top-level tasks are unaffected.',
     default: true,
   },
+  {
+    id: "parentTaskPriorityKeys",
+    name: "Set parent task priority with 1–4 keys in task modal",
+    description:
+      "When a task detail modal is open and no sub-task is focused or selected, pressing 1–4 sets the parent task's priority (P1–P4). When a sub-task is focused or selected, 1–4 continues to set the sub-task's priority.",
+    default: true,
+  },
 ];
 
 export function getDefaultShortcutsMap() {

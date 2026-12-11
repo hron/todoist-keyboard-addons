@@ -22,6 +22,8 @@ These selectors were verified via live browser inspection against Todoist:
 | Subtask checkboxes (complete & incomplete) | `li.task_list_item button[role="checkbox"][data-action-hint="task-complete"]` |
 | Subtask "More actions" (3-dots) button | `li.task_list_item button[data-action-hint="task-overflow-menu"]` (also `button[data-testid="more_menu"]`) |
 | Parent task checkbox (in modal) | `button[data-action-hint="task-detail-view-complete"]` |
+| Parent task priority button (in modal) | `[role="group"][aria-label="Priority"] button` (desktop), or `button` containing `[data-icon-name="priority-icon"]` outside `li.task_list_item` (narrow/localized) |
+| Priority picker options (in popup `#<aria-controls>`) | `li[role="option"][data-action-hint="task-actions-priority-<5-p>"]` (`data-value="<5-p>"`, inverted API priority: P1=4 .. P4=1) |
 | Toggle completed subtasks button | `button[aria-label="Hide completed sub-tasks"]` or `button[aria-label="Show completed sub-tasks"]` |
 | Subtask list container | `ul.items` inside `div.list_holder` |
 | Focused/selected task in task list | `li.task_list_item[data-is-drag-target="true"]` (primary), also `.selected`, `[aria-selected="true"]`, `:focus-within` |
@@ -55,6 +57,7 @@ These selectors were verified via live browser inspection against Todoist:
 | `src/storage.js` | `GM_getValue` / `GM_setValue` / `GM_addValueChangeListener` reactive store. |
 | `src/drag.js` | Focus helpers and synthetic drag-and-drop task reordering. |
 | `src/parent-label.js` | IndexedDB `todoist.sync` parent-task label augmentation in filter/search/today/upcoming views. |
+| `src/priority.js` | Parent task priority selection (`1`–`4` keys) in the task detail modal when no subtask is focused/selected. |
 | `src/shortcuts.js` | Capture-phase keyboard shortcut listener. |
 | `src/settings-ui.js` | Auto-saving Shadow DOM settings UI with key recorder and light/dark theme support. |
 | `src/settings-modal.js` | Standalone Shadow DOM modal opened via `GM_registerMenuCommand`. |
