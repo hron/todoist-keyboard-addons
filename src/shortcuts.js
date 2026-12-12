@@ -45,18 +45,38 @@ function matchesShortcut(event, id) {
   return event.key === sc.key;
 }
 
+function getDeepActiveElement() {
+  let active = document.activeElement;
+  while (active?.shadowRoot?.activeElement) {
+    active = active.shadowRoot.activeElement;
+  }
+  return active;
+}
+
 function isEditing() {
-  const active = document.activeElement;
+  const active = getDeepActiveElement();
   if (!active) return false;
   const tag = active.tagName;
   if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return true;
   if (active.isContentEditable) return true;
-  if (active.getAttribute?.("role") === "textbox") return true;
-  return false;
+  const role = active.getAttribute?.("role");
+  if (role === "textbox" || role === "combobox" || role === "searchbox") {
+    return true;
+  }
+  return Boolean(
+    active.closest?.(
+      '[contenteditable="true"], [role="textbox"], [role="combobox"], [role="searchbox"]',
+    ),
+  );
 }
 
 function isVisibleElement(el) {
-  if (!el || el.hidden || el.getAttribute("aria-hidden") === "true") {
+  if (
+    !el ||
+    el.hidden ||
+    el.getAttribute("aria-hidden") === "true" ||
+    el.closest('[hidden], [aria-hidden="true"]')
+  ) {
     return false;
   }
   const style = window.getComputedStyle(el);
@@ -64,8 +84,11 @@ function isVisibleElement(el) {
 }
 
 function hasOpenModalOverlay(modal) {
+  if (document.querySelector("[data-kbd-settings-modal]")) return true;
+
   const popupSelectors = [
     ".scheduler",
+    ".scheduler_popper",
     '[data-popper-modal="true"]',
     '[role="menu"]:not([hidden])',
     '[role="listbox"]:not([hidden])',
@@ -77,9 +100,20 @@ function hasOpenModalOverlay(modal) {
     }
   }
   for (const dialog of document.querySelectorAll(
-    '[role="dialog"]:not([hidden]):not([data-goalsheet="true"]):not([data-hovercard="true"])',
+    '[role="dialog"]:not([hidden]):not([data-goalsheet="true"]):not([data-hovercard="true"]), [data-dialog]:not([hidden]):not([data-goalsheet="true"]):not([data-hovercard="true"])',
   )) {
-    if (dialog !== modal && isVisibleElement(dialog)) return true;
+    if (
+      dialog !== modal &&
+      !dialog.contains(modal) &&
+      isVisibleElement(dialog)
+    ) {
+      return true;
+    }
+  }
+  for (const trigger of modal.querySelectorAll(
+    '[aria-haspopup]:not([aria-haspopup="false"])[aria-expanded="true"]',
+  )) {
+    if (isVisibleElement(trigger)) return true;
   }
   return false;
 }
@@ -110,6 +144,53 @@ function dispatchSyntheticKey(key, code, keyCode) {
   } finally {
     dispatchingSynthetic = false;
   }
+}
+
+function isQuickAddKey(event) {
+  if (event.isComposing || event.repeat) return false;
+  if (event.altKey || event.ctrlKey || event.shiftKey || event.metaKey) {
+    return false;
+  }
+  const key = event.key;
+  if (key === "q" || key === "Q") return true;
+  // Support non-Latin keyboard layouts (e.g. Cyrillic "й" on physical KeyQ)
+  // without misfiring on Latin non-QWERTY layouts (e.g. AZERTY "a" on KeyQ).
+  return event.code === "KeyQ" && key.length === 1 && !/^[a-z]$/i.test(key);
+}
+
+function findSidebarAddTaskButton() {
+  const sidebar = document.querySelector(
+    '[data-testid="app-sidebar-container"]',
+  );
+  if (!sidebar) return null;
+
+  const byTestId = sidebar.querySelector(
+    'button[data-testid="quick-add-button"]',
+  );
+  if (byTestId) return byTestId;
+
+  const buttons = Array.from(sidebar.querySelectorAll("button"));
+  const byText = buttons.find((btn) => btn.textContent.trim() === "Add task");
+  if (byText) return byText;
+
+  // Localized fallback: the sidebar Add task button is the only button with
+  // visible text and without aria-label / aria-haspopup / aria-controls.
+  return (
+    buttons.find(
+      (btn) =>
+        btn.textContent.trim().length > 0 &&
+        !btn.hasAttribute("aria-label") &&
+        !btn.hasAttribute("aria-haspopup") &&
+        !btn.hasAttribute("aria-controls"),
+    ) || null
+  );
+}
+
+function openQuickAddOverModal() {
+  const addBtn = findSidebarAddTaskButton();
+  if (!addBtn) return false;
+  addBtn.click();
+  return true;
 }
 
 function maybeClick(event, selector) {
@@ -434,6 +515,18 @@ export function initShortcuts() {
         if (setParentTaskPriority(modal, Number(event.key))) {
           event.preventDefault();
           event.stopPropagation();
+        }
+        return;
+      }
+
+      if (isQuickAddKey(event)) {
+        const modal = getTaskModal();
+        if (!modal) return;
+        if (isEditing() || hasOpenModalOverlay(modal)) return;
+        if (openQuickAddOverModal()) {
+          event.preventDefault();
+          event.stopPropagation();
+          event.stopImmediatePropagation();
         }
         return;
       }

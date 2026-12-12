@@ -53,6 +53,7 @@ Can be toggled on/off from **Settings → Keyboard Add-ons**.
 | End      | Move keyboard focus to the last subtask                                                          |
 | Alt+H    | Toggle show/hide completed sub-tasks                                                             |
 | 1–4      | Set the parent task's priority (P1–P4) when no sub-task is focused or selected                   |
+| Q        | Open Quick Add over the task modal (when no input, menu, or secondary dialog is active)          |
 
 ## Installation
 
