@@ -146,6 +146,7 @@ function augmentTaskLabel(li, taskById) {
   parentSpan.style.whiteSpace = "nowrap";
 
   if (svg) {
+    parentSpan.style.marginRight = "4px";
     projectLink.insertBefore(parentSpan, svg);
   } else {
     projectLink.appendChild(parentSpan);
